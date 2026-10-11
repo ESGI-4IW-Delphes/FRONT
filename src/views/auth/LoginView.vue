@@ -1,27 +1,27 @@
 <template>
   <div class="min-h-screen bg-base-200 flex flex-col items-center justify-center">
-    <h1 class="text-4xl font-medium mb-8" style="color: #6495ed">Delphes</h1>
+    <h1 class="text-4xl font-semibold mb-2 text-primary">Kairos</h1>
+    <p class="text-sm text-base-content/60 mb-8">Vos demandes de projet, au bon moment.</p>
 
-    <div class="bg-base-100 rounded-2xl p-8 w-full max-w-sm border border-base-200">
+    <div class="bg-base-100 rounded-2xl p-8 w-full max-w-sm border border-base-300">
       <div class="flex flex-col gap-5">
         <AppInput
-          label="Email address"
-          placeholder="you@company.com"
+          label="Adresse e-mail"
+          placeholder="vous@entreprise.com"
           type="email"
           :required="true"
           :error="errors.email"
           v-model="form.email"
         />
         <AppInput
-          label="Password"
+          label="Mot de passe"
           placeholder="••••••••"
           type="password"
           :required="true"
           :error="errors.password"
           v-model="form.password"
         />
-        <AppButton :fullWidth="true" @click="handleLogin">Sign in</AppButton>
-        <p class="text-center text-xs text-base-content/40">Two-factor authentication available</p>
+        <AppButton :fullWidth="true" @click="handleLogin">Se connecter</AppButton>
       </div>
     </div>
   </div>
@@ -50,19 +50,19 @@ const handleLogin = async () => {
   errors.password = ''
 
   if (!form.email) {
-    errors.email = 'Email is required'
+    errors.email = "L'adresse e-mail est obligatoire"
     return
   }
   if (!form.email.includes('@')) {
-    errors.email = 'Invalid email address'
+    errors.email = 'Adresse e-mail invalide'
     return
   }
   if (!form.password) {
-    errors.password = 'Password is required'
+    errors.password = 'Le mot de passe est obligatoire'
     return
   }
   if (form.password.length < 6) {
-    errors.password = 'Password must be at least 6 characters'
+    errors.password = 'Le mot de passe doit faire au moins 6 caractères'
     return
   }
 

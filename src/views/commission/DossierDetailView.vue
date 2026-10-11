@@ -1,132 +1,107 @@
 <template>
-  <div class="min-h-screen bg-base-200 flex">
-    <AppSidebar :links="links" :user="commissionUser" @logout="logout" />
-    <main class="flex-1 flex flex-col">
-      <AppTopbar title="Review Queue" :userName="commissionUser.name" />
-      <div class="flex-1 p-8 flex gap-6">
+  <AppLayout title="Examen du dossier" :links="commissionLinks">
+    <div v-if="dossier" class="flex gap-6">
+      <div class="flex-1 flex flex-col gap-4">
+        <button
+          class="text-sm text-base-content/50 hover:text-base-content w-fit"
+          @click="$router.push('/commission/dossiers')"
+        >← Retour aux dossiers</button>
 
-        <div class="flex-1 flex flex-col gap-4">
-          <button
-            class="text-sm text-base-content/50 flex items-center gap-2 hover:text-base-content w-fit"
-            @click="$router.push('/commission/dossiers')"
-          >
-            ← Back to dossiers
-          </button>
-
-          <div class="bg-base-100 rounded-xl p-6 border border-base-200">
-            <div class="flex justify-between items-start mb-1">
-              <h1 class="text-xl font-medium">{{ dossier.title }}</h1>
-              <AppBadge :variant="dossier.status.toLowerCase()">{{ dossier.status }}</AppBadge>
-            </div>
-            <p class="text-sm text-base-content/50">{{ dossier.campaign }}</p>
+        <AppCard>
+          <div class="flex justify-between items-start mb-1">
+            <h1 class="text-xl font-medium">{{ dossier.title }}</h1>
+            <AppBadge :variant="dossier.status">{{ statusLabels[dossier.status] }}</AppBadge>
           </div>
+          <p class="text-sm text-base-content/50">{{ dossier.campaign }}</p>
+        </AppCard>
 
-          <div class="bg-base-100 rounded-xl p-6 border border-base-200">
-            <p class="text-xs text-base-content/40 font-medium mb-3">SUBMITTED BY</p>
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium text-white" style="background: #6495ed">
-                {{ dossier.initials }}
-              </div>
-              <div>
-                <p class="font-medium text-sm">{{ dossier.employee }}</p>
-                <p class="text-xs text-base-content/50">{{ dossier.department }} · Submitted {{ dossier.date }}</p>
-              </div>
+        <AppCard title="Déposé par">
+          <div class="flex items-center gap-3">
+            <AppAvatar :name="dossier.employee" size="lg" />
+            <div>
+              <p class="font-medium text-sm">{{ dossier.employee }}</p>
+              <p class="text-xs text-base-content/50">{{ dossier.department }} · Déposé le {{ dossier.date }}</p>
             </div>
           </div>
+        </AppCard>
 
-          <div class="bg-base-100 rounded-xl p-6 border border-base-200">
-            <p class="text-xs text-base-content/40 font-medium mb-3">PROJECT DESCRIPTION</p>
-            <p class="text-sm text-base-content/80 leading-relaxed mb-4">{{ dossier.description }}</p>
-            <p class="text-xs text-base-content/40 font-medium mb-3">STRATEGIC OBJECTIVES</p>
-            <ul class="flex flex-col gap-2">
-              <li v-for="obj in dossier.objectives" :key="obj" class="flex items-center gap-2 text-sm">
-                <span style="color: #00C68D">✓</span> {{ obj }}
-              </li>
-            </ul>
-          </div>
+        <AppCard title="Description du projet">
+          <p class="text-sm text-base-content/80 leading-relaxed mb-6">{{ dossier.description }}</p>
+          <p class="text-xs text-base-content/40 font-medium mb-3 uppercase">Objectifs stratégiques</p>
+          <ul class="flex flex-col gap-2">
+            <li v-for="objective in dossier.objectives" :key="objective" class="flex items-center gap-2 text-sm">
+              <span class="text-success">✓</span> {{ objective }}
+            </li>
+          </ul>
+        </AppCard>
+      </div>
 
-          <div class="bg-base-100 rounded-xl p-6 border border-base-200">
-            <p class="text-xs text-base-content/40 font-medium mb-3">ATTACHMENTS</p>
-            <div class="flex flex-col gap-2">
-              <div v-for="file in dossier.attachments" :key="file" class="flex justify-between items-center text-sm p-2 rounded-lg bg-base-200">
-                <span class="text-base-content/70">📄 {{ file }}</span>
-                <span class="text-sm font-medium cursor-pointer" style="color: #6495ed">Download</span>
-              </div>
+      <div class="w-72 flex flex-col gap-4">
+        <AppCard title="Budget">
+          <div class="flex flex-col gap-2 text-sm mb-4">
+            <div class="flex justify-between">
+              <span class="text-base-content/60">Demandé</span>
+              <strong>{{ formatEuro(dossier.budget) }}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/60">Budget de la campagne</span>
+              <strong>{{ formatEuro(campaignBudget) }}</strong>
             </div>
           </div>
-        </div>
+          <progress class="progress progress-primary w-full" :value="share" max="100"></progress>
+          <p class="text-xs text-base-content/40 mt-1">{{ share }} % du budget de la campagne</p>
+        </AppCard>
 
-        
-        <div class="w-72 flex flex-col gap-4">
-          <div class="bg-base-100 rounded-xl p-6 border border-base-200">
-            <p class="text-xs text-base-content/40 font-medium mb-3">BUDGET SUMMARY</p>
-            <div class="flex flex-col gap-2 text-sm mb-4">
-              <div class="flex justify-between"><span class="text-base-content/60">Requested</span><strong>{{ dossier.budget }}</strong></div>
-              <div class="flex justify-between"><span class="text-base-content/60">Campaign total</span><strong>€500 000</strong></div>
-              <div class="flex justify-between"><span class="text-base-content/60">Remaining</span><strong style="color: #00C68D">€472 000</strong></div>
-            </div>
-            <div class="w-full h-1.5 bg-base-200 rounded-full">
-              <div class="h-1.5 rounded-full" style="background: #00C68D; width: 5.6%"></div>
-            </div>
-            <p class="text-xs text-base-content/40 mt-1">5.6% of campaign budget</p>
-          </div>
-
-          <div class="bg-base-100 rounded-xl p-6 border border-base-200">
-            <p class="text-xs text-base-content/40 font-medium mb-3">COMMISSION COMMENT</p>
+        <template v-if="dossier.status === 'pending'">
+          <p class="text-sm text-warning">Mode démonstration : aucune décision ni aucun commentaire ne sera enregistré.</p>
+          <AppCard title="Commentaire de la commission">
             <textarea
               class="textarea w-full bg-base-200 border border-base-300 text-sm"
               rows="4"
-              placeholder="Add a comment or justification for your decision..."
+              placeholder="Ajoutez un commentaire ou une justification…"
               v-model="comment"
             ></textarea>
-          </div>
-
-          <button
-            class="btn w-full rounded-xl text-white font-medium"
-            style="background: #00C68D; border: none"
-            @click="$router.push('/commission/approved')"
-          >✓ Approve dossier</button>
-
-          <button
-            class="btn w-full rounded-xl font-medium"
-            style="color: #ef4444; background: white; border: 1px solid #fca5a5"
-            @click="$router.push('/commission/approved')"
-          >✗ Reject dossier</button>
-        </div>
+          </AppCard>
+          <AppButton variant="success" :fullWidth="true" @click="decide('approved')">✓ Approuver le dossier</AppButton>
+          <AppButton variant="danger" :fullWidth="true" @click="decide('rejected')">✗ Refuser le dossier</AppButton>
+        </template>
+        <p v-else class="text-sm text-base-content/50 text-center">
+          Ce dossier a déjà reçu une décision.
+        </p>
       </div>
-    </main>
-  </div>
+    </div>
+
+    <p v-else class="text-sm text-base-content/50">Dossier introuvable.</p>
+  </AppLayout>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
-import AppSidebar from '../../components/layout/AppSidebar.vue'
-import AppTopbar from '../../components/layout/AppTopbar.vue'
+import { useRoute, useRouter } from 'vue-router'
+import AppLayout from '../../components/layout/AppLayout.vue'
+import AppCard from '../../components/ui/AppCard.vue'
+import AppAvatar from '../../components/ui/AppAvatar.vue'
 import AppBadge from '../../components/ui/AppBadge.vue'
-import { useAuth } from '../../composables/useAuth'
+import AppButton from '../../components/ui/AppButton.vue'
+import { commissionLinks } from '../../config/navigation'
+import { statusLabels } from '../../config/labels'
+import { formatEuro } from '../../utils/format'
+import { dossiers } from '../../mocks/dossiers'
 
 const route = useRoute()
-const { logout } = useAuth()
+const router = useRouter()
 const comment = ref('')
 
-const commissionUser = {
-  name: 'Marie Leclerc',
-  role: 'Commission Member'
-}
-
-const links = [
-  { to: '/commission', label: 'Review Queue' },
-  { to: '/commission/dossiers', label: 'All Dossiers' },
-]
-
-const allDossiers = [
-  { id: 1, employee: 'Sophie Martin', department: 'Technology', initials: 'SM', campaign: 'Digital Transformation 2025', title: 'Cloud Migration Phase 2', budget: '€45 000', status: 'Approved', date: '08 Jan 2025', description: 'This project aims to migrate our legacy systems to a modern cloud infrastructure to reduce costs and improve reliability.', objectives: ['Reduce infrastructure costs by 30%', 'Improve system uptime to 99.9% SLA', 'Enable CI/CD deployment pipeline'], attachments: ['project_brief.pdf', 'budget_estimate.xlsx'] },
-  { id: 2, employee: 'Thomas Dupont', department: 'Data & AI', initials: 'TD', campaign: 'Innovation Fund Q1', title: 'AI Analytics Dashboard', budget: '€28 000', status: 'Pending', date: '12 Jan 2025', description: 'This project aims to modernize the existing infrastructure by migrating legacy systems to a cloud-native architecture.', objectives: ['Reduce infrastructure costs by 30%', 'Improve system uptime to 99.9% SLA', 'Enable CI/CD deployment pipeline', 'Support 3× current peak load capacity'], attachments: ['project_brief.pdf', 'budget_estimate.xlsx', 'technical_specs.docx'] },
-  { id: 3, employee: 'Marie Leclerc', department: 'Facilities', initials: 'ML', campaign: 'Green Initiative', title: 'Solar Panel Installation', budget: '€120 000', status: 'Rejected', date: '03 Jan 2025', description: 'Installation of solar panels across all company facilities to reduce energy costs and carbon footprint.', objectives: ['Reduce energy costs by 40%', 'Achieve carbon neutrality by 2026'], attachments: ['feasibility_study.pdf'] },
-]
+const campaignBudget = 500000
 
 const dossier = computed(() =>
-  allDossiers.find(d => d.id === parseInt(route.params.id)) || allDossiers[0]
+  dossiers.find(d => d.id === Number(route.params.id))
 )
+
+const share = computed(() =>
+  Math.round((dossier.value.budget / campaignBudget) * 1000) / 10
+)
+
+const decide = (decision) =>
+  router.push({ path: '/commission/approved', query: { decision } })
 </script>

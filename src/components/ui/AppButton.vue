@@ -2,13 +2,14 @@
   <button
     :class="[
       'btn rounded-xl',
+      variant === 'primary' ? 'btn-primary' : '',
       variant === 'outline' ? 'btn-outline' : '',
       variant === 'ghost' ? 'btn-ghost' : '',
       variant === 'danger' ? 'btn-error' : '',
+      variant === 'success' ? 'btn-success' : '',
       size === 'sm' ? 'btn-sm' : '',
       fullWidth ? 'w-full' : ''
     ]"
-    :style="variant === 'primary' ? 'background: #6495ed; color: white; border: none;' : ''"
     @click="$emit('click')"
   >
     <slot />
