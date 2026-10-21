@@ -12,3 +12,10 @@ export const phaseLabels = {
   fermeture: 'Fermeture',
   cloture: 'Clôture',
 }
+
+export const roleLabels = {
+  employee: 'Employé',
+  manager: 'Manager',
+  commission: 'Commission',
+  admin: 'Administrateur',
+}

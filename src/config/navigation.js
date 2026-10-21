@@ -14,3 +14,17 @@ export const adminLinks = [
   { to: '/admin/dossiers', label: 'Tous les dossiers' },
   { to: '/admin/phases', label: 'Gestion des phases' },
 ]
+
+export const linksByRole = {
+  employee: employeeLinks,
+  manager: employeeLinks,
+  commission: commissionLinks,
+  admin: adminLinks,
+}
+
+export const homeByRole = {
+  employee: '/dashboard',
+  manager: '/dashboard',
+  commission: '/commission',
+  admin: '/admin',
+}

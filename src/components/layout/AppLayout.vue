@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen bg-base-200 flex">
-    <AppSidebar :links="links" :user="user" @logout="logout" />
+    <AppSidebar :links="menu" :user="user" @logout="logout" />
     <main class="flex-1 flex flex-col bg-base-100">
       <AppTopbar :title="title" :userName="user.name" />
       <div class="flex-1 p-8">
@@ -11,21 +11,24 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import AppSidebar from './AppSidebar.vue'
 import AppTopbar from './AppTopbar.vue'
 import { useAuth } from '../../composables/useAuth'
-import { employeeLinks } from '../../config/navigation'
+import { employeeLinks, linksByRole } from '../../config/navigation'
 
-defineProps({
+const props = defineProps({
   title: {
     type: String,
     required: true
   },
   links: {
     type: Array,
-    default: () => employeeLinks
+    default: null
   }
 })
 
-const { user, logout } = useAuth()
+const { user, role, logout } = useAuth()
+
+const menu = computed(() => props.links ?? linksByRole[role.value] ?? employeeLinks)
 </script>

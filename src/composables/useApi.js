@@ -1,40 +1,25 @@
-import { ref } from 'vue'
+import { request } from '../services/api'
+import { useAuthStore } from '../stores/auth'
+import router from '../router'
 
 export function useApi() {
-  const loading = ref(false)
-  const error = ref(null)
+  const auth = useAuthStore()
 
-  const get = async (endpoint) => {
-    loading.value = true
-    error.value = null
+  const call = async (path, options = {}) => {
     try {
-      // Faux data, insérer ici api de felix + tard
-      await new Promise(resolve => setTimeout(resolve, 300))
-      return { success: true }
-    } catch (e) {
-      error.value = e.message
-    } finally {
-      loading.value = false
-    }
-  }
-
-  const post = async (endpoint, data) => {
-    loading.value = true
-    error.value = null
-    try {
-      await new Promise(resolve => setTimeout(resolve, 300))
-      return { success: true, data }
-    } catch (e) {
-      error.value = e.message
-    } finally {
-      loading.value = false
+      return await request(path, { ...options, token: auth.token })
+    } catch (err) {
+      if (err.status === 401) {
+        auth.logout()
+        router.push('/login')
+      }
+      throw err
     }
   }
 
   return {
-    loading,
-    error,
-    get,
-    post
+    get: (path) => call(path),
+    post: (path, body) => call(path, { method: 'POST', body }),
+    patch: (path, body) => call(path, { method: 'PATCH', body }),
   }
 }

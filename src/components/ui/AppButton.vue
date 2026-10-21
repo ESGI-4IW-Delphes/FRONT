@@ -10,8 +10,10 @@
       size === 'sm' ? 'btn-sm' : '',
       fullWidth ? 'w-full' : ''
     ]"
+    :disabled="loading"
     @click="$emit('click')"
   >
+    <span v-if="loading" class="loading loading-spinner loading-sm"></span>
     <slot />
   </button>
 </template>
@@ -27,6 +29,10 @@ defineProps({
     default: 'md'
   },
   fullWidth: {
+    type: Boolean,
+    default: false
+  },
+  loading: {
     type: Boolean,
     default: false
   }

@@ -21,19 +21,24 @@
           :error="errors.password"
           v-model="form.password"
         />
-        <AppButton :fullWidth="true" @click="handleLogin">Se connecter</AppButton>
+        <p v-if="loginError" class="text-sm text-error" role="alert">{{ loginError }}</p>
+        <AppButton :fullWidth="true" :loading="loading" @click="handleLogin">Se connecter</AppButton>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import AppInput from '../../components/ui/AppInput.vue'
 import AppButton from '../../components/ui/AppButton.vue'
 import { useAuth } from '../../composables/useAuth'
 
 const { login } = useAuth()
+const route = useRoute()
+const loginError = ref(typeof route.query.error === 'string' ? route.query.error : '')
+const loading = ref(false)
 
 const form = reactive({
   email: '',
@@ -46,8 +51,10 @@ const errors = reactive({
 })
 
 const handleLogin = async () => {
+  if (loading.value) return
   errors.email = ''
   errors.password = ''
+  loginError.value = ''
 
   if (!form.email) {
     errors.email = "L'adresse e-mail est obligatoire"
@@ -61,11 +68,13 @@ const handleLogin = async () => {
     errors.password = 'Le mot de passe est obligatoire'
     return
   }
-  if (form.password.length < 6) {
-    errors.password = 'Le mot de passe doit faire au moins 6 caractères'
-    return
+  loading.value = true
+  try {
+    await login(form.email, form.password)
+  } catch (err) {
+    errors.password = err.status === 401 ? 'E-mail ou mot de passe incorrect' : err.message
+  } finally {
+    loading.value = false
   }
-
-  await login(form.email, form.password)
 }
 </script>
