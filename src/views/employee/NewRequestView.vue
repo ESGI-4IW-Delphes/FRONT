@@ -9,14 +9,19 @@
           <h2 class="text-lg font-medium mb-1">Choisir une campagne</h2>
           <p class="text-sm text-base-content/50 mb-6">Sélectionnez la campagne de votre demande de projet.</p>
           <div class="flex flex-col gap-4">
-            <AppSelect
-              label="Campagne"
-              placeholder="Choisir une campagne"
-              :options="campaigns"
-              :required="true"
-              :error="errors.campaign"
-              v-model="form.campaign"
-            />
+            <AppAsync :loading="campaignsLoading" :error="campaignsError">
+              <AppSelect
+                label="Campagne"
+                placeholder="Choisir une campagne"
+                :options="campaignOptions"
+                :required="true"
+                :error="errors.campaign"
+                v-model="form.campaign"
+              />
+              <p v-if="!campaignOptions.length" class="text-sm text-base-content/50 mt-1">
+                Aucune campagne ouverte pour le moment.
+              </p>
+            </AppAsync>
             <AppInput
               label="Titre du projet"
               placeholder="ex. Modernisation de l'infrastructure cloud"
@@ -83,12 +88,15 @@
           </div>
         </div>
 
+        <p v-if="submitError" class="text-sm text-error mt-4" role="alert">{{ submitError }}</p>
+
         <div class="flex justify-between mt-8">
           <AppButton variant="ghost" @click="previous">
             ← {{ currentStep === 0 ? 'Annuler' : 'Retour' }}
           </AppButton>
           <AppButton
             :variant="currentStep === 3 ? 'success' : 'primary'"
+            :loading="submitting"
             @click="currentStep < 3 ? nextStep() : submit()"
           >
             {{ currentStep === 3 ? '✓ Envoyer la demande' : 'Continuer →' }}
@@ -100,24 +108,32 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '../../components/layout/AppLayout.vue'
 import AppButton from '../../components/ui/AppButton.vue'
 import AppInput from '../../components/ui/AppInput.vue'
 import AppSelect from '../../components/ui/AppSelect.vue'
 import AppStepper from '../../components/ui/AppStepper.vue'
+import AppAsync from '../../components/ui/AppAsync.vue'
+import { useApi } from '../../composables/useApi'
+import { useLoader } from '../../composables/useLoader'
 
 const router = useRouter()
+const api = useApi()
 
 const currentStep = ref(0)
 const steps = ['Campagne', 'Description', 'Budget', 'Vérification']
 
-const campaigns = [
-  { value: 1, label: 'Transformation numérique 2025' },
-  { value: 2, label: 'Fonds innovation T1' },
-  { value: 3, label: 'Initiative verte' },
-]
+const { data: campaigns, loading: campaignsLoading, error: campaignsError, load } =
+  useLoader(() => api.get('/campaigns'), [])
+onMounted(load)
+
+const campaignOptions = computed(() =>
+  campaigns.value
+    .filter(c => c.phase === 'ouverture')
+    .map(c => ({ value: c.id, label: c.name }))
+)
 
 const form = reactive({
   campaign: '',
@@ -135,8 +151,11 @@ const errors = reactive({
   budget: '',
 })
 
+const submitting = ref(false)
+const submitError = ref('')
+
 const reviewData = computed(() => ({
-  'Campagne': campaigns.find(c => c.value === form.campaign)?.label,
+  'Campagne': campaignOptions.value.find(c => c.value === form.campaign)?.label,
   'Titre': form.title,
   'Description': form.description,
   'Budget': form.budget ? `${form.budget} €` : '',
@@ -165,7 +184,26 @@ const nextStep = () => {
   currentStep.value++
 }
 
-const submit = () => {
-  router.push('/confirmation')
+const submit = async () => {
+  if (submitting.value) return
+  submitting.value = true
+  submitError.value = ''
+  try {
+    await api.post('/dossiers', {
+      campaignId: form.campaign,
+      title: form.title,
+      content: {
+        description: form.description,
+        objectives: form.objectives,
+        timeline: form.timeline,
+      },
+      budgetRequested: Number(form.budget),
+    })
+    router.push('/confirmation')
+  } catch (err) {
+    submitError.value = err.message
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
