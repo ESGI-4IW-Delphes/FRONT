@@ -19,16 +19,16 @@
       >
         <td class="p-4">
           <div class="flex items-center gap-3">
-            <AppAvatar :name="dossier.employee" />
+            <AppAvatar :name="authorName(dossier)" />
             <div>
-              <p class="text-sm font-medium">{{ dossier.employee }}</p>
-              <p class="text-xs text-base-content/50">{{ dossier.department }}</p>
+              <p class="text-sm font-medium">{{ authorName(dossier) }}</p>
+              <p class="text-xs text-base-content/50">{{ dossier.author_email }}</p>
             </div>
           </div>
         </td>
-        <td class="p-4 text-sm text-base-content/50">{{ dossier.campaign }}</td>
+        <td class="p-4 text-sm text-base-content/50">{{ dossier.campaign_name }}</td>
         <td class="p-4 text-sm font-medium">{{ dossier.title }}</td>
-        <td class="p-4 text-sm text-right font-medium">{{ formatEuro(dossier.budget) }}</td>
+        <td class="p-4 text-sm text-right font-medium">{{ formatEuro(dossier.budget_requested) }}</td>
         <td class="p-4 text-right">
           <AppBadge :variant="dossier.status">{{ statusLabels[dossier.status] }}</AppBadge>
         </td>
@@ -47,7 +47,7 @@
 import AppAvatar from '../ui/AppAvatar.vue'
 import AppBadge from '../ui/AppBadge.vue'
 import { statusLabels } from '../../config/labels'
-import { formatEuro } from '../../utils/format'
+import { formatEuro, authorName } from '../../utils/format'
 
 defineProps({
   dossiers: {

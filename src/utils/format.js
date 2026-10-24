@@ -9,3 +9,6 @@ export const formatDate = (value) =>
   value
     ? new Date(value).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
     : '—'
+
+export const authorName = (dossier) =>
+  `${dossier.author_first_name} ${dossier.author_last_name}`
