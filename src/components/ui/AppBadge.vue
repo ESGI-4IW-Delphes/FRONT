@@ -24,6 +24,9 @@ const colors = {
   ouverture: 'badge-soft badge-success',
   fermeture: 'badge-soft badge-warning',
   cloture: 'badge-ghost',
+  active: 'badge-soft badge-success',
+  suspended: 'badge-soft badge-error',
+  invited: 'badge-soft badge-info',
   info: 'badge-soft badge-info'
 }
 

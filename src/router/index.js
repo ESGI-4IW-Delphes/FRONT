@@ -11,6 +11,7 @@ const router = createRouter({
   routes: [
     { path: '/', redirect: '/login' },
     { path: '/login', component: () => import('../views/auth/LoginView.vue') },
+    { path: '/invitation/:token', component: () => import('../views/auth/AcceptInviteView.vue'), meta: { public: true } },
 
     { path: '/dashboard', component: () => import('../views/employee/DashboardView.vue'), meta: { roles: employee } },
     { path: '/new-request', component: () => import('../views/employee/NewRequestView.vue'), meta: { roles: employee } },
@@ -25,10 +26,13 @@ const router = createRouter({
     { path: '/admin', component: () => import('../views/admin/AdminDashboardView.vue'), meta: { roles: admin } },
     { path: '/admin/dossiers', component: () => import('../views/admin/AllDossiersView.vue'), meta: { roles: admin } },
     { path: '/admin/phases', component: () => import('../views/admin/PhaseManagementView.vue'), meta: { roles: admin } },
+    { path: '/admin/users', component: () => import('../views/admin/UsersView.vue'), meta: { roles: admin } },
   ]
 })
 
 router.beforeEach(async (to) => {
+  if (to.meta.public) return true
+
   const auth = useAuthStore()
 
   if (to.path === '/login' && to.query.error && !auth.user) return true

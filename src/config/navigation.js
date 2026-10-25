@@ -13,6 +13,7 @@ export const adminLinks = [
   { to: '/admin', label: 'Tableau de bord' },
   { to: '/admin/dossiers', label: 'Tous les dossiers' },
   { to: '/admin/phases', label: 'Gestion des phases' },
+  { to: '/admin/users', label: 'Utilisateurs' },
 ]
 
 export const linksByRole = {

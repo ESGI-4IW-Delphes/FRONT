@@ -19,3 +19,9 @@ export const roleLabels = {
   commission: 'Commission',
   admin: 'Administrateur',
 }
+
+export const userStatusLabels = {
+  active: 'Actif',
+  suspended: 'Suspendu',
+  invited: 'Invité',
+}
