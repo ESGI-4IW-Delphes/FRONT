@@ -38,6 +38,19 @@ L'application est servie sur http://localhost:5173.
 | `npm run build` | Build de production dans `dist/` |
 | `npm run preview` | Prévisualisation du build |
 
+## Docker et publication
+
+Construire et lancer le front :
+
+```sh
+docker build -t kairos-front .
+docker run --rm -p 8080:80 kairos-front
+```
+
+Le build utilise `/api` par défaut. Un proxy inverse doit transmettre ce préfixe à l'API en le retirant. Pour une autre adresse, utilisez `docker build --build-arg VITE_API_URL=<adresse> -t kairos-front .` : la valeur est intégrée au build et ne peut pas être changée au lancement du conteneur. Les fichiers `.env*` sont exclus du contexte Docker.
+
+Un push de tag `v*` déclenche le build et publie l'image `ghcr.io/<propriétaire>/kairos-front` avec les tags correspondants et `latest`.
+
 ## Rôles et pages
 
 | Rôle | Pages |
