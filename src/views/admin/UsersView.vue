@@ -1,6 +1,6 @@
 <template>
   <AppLayout title="Utilisateurs">
-    <div class="flex justify-between items-start mb-2">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-2">
       <div>
         <h1 class="text-2xl font-medium">Utilisateurs</h1>
         <p class="text-sm text-base-content/50 mt-1">{{ users.length }} comptes</p>
@@ -15,28 +15,33 @@
     <p v-if="actionError" class="text-sm text-error mb-4">{{ actionError }}</p>
 
     <AppAsync :loading="loading" :error="error">
-      <div class="bg-base-100 rounded-xl border border-base-300">
+      <div class="bg-base-100 rounded-xl border border-base-300 overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="text-xs text-base-content/40 border-b border-base-300">
-              <th class="text-left p-4 font-medium">UTILISATEUR</th>
-              <th class="text-left p-4 font-medium">RÔLE</th>
-              <th class="text-left p-4 font-medium">STATUT</th>
-              <th class="p-4"></th>
+              <th class="text-left p-3 sm:p-4 font-medium">UTILISATEUR</th>
+              <th class="text-left p-3 sm:p-4 font-medium">RÔLE</th>
+              <th class="text-left p-3 sm:p-4 font-medium hidden sm:table-cell">STATUT</th>
+              <th class="p-3 sm:p-4"></th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="user in users" :key="user.id" class="border-b border-base-300 last:border-0">
-              <td class="p-4">
+              <td class="p-3 sm:p-4">
                 <div class="flex items-center gap-3">
-                  <AppAvatar :name="`${user.first_name} ${user.last_name}`" />
-                  <div>
+                  <div class="hidden sm:block">
+                    <AppAvatar :name="`${user.first_name} ${user.last_name}`" />
+                  </div>
+                  <div class="min-w-0">
                     <p class="text-sm font-medium">{{ user.first_name }} {{ user.last_name }}</p>
-                    <p class="text-xs text-base-content/50">{{ user.email }}</p>
+                    <p class="text-xs text-base-content/50 break-all">{{ user.email }}</p>
+                    <div class="mt-1 sm:hidden">
+                      <AppBadge :variant="user.status">{{ userStatusLabels[user.status] }}</AppBadge>
+                    </div>
                   </div>
                 </div>
               </td>
-              <td class="p-4">
+              <td class="p-3 sm:p-4">
                 <select
                   class="select select-sm bg-base-200 border border-base-300"
                   :value="user.role"
@@ -46,10 +51,10 @@
                   <option v-for="(label, value) in roleLabels" :key="value" :value="value">{{ label }}</option>
                 </select>
               </td>
-              <td class="p-4">
+              <td class="p-3 sm:p-4 hidden sm:table-cell">
                 <AppBadge :variant="user.status">{{ userStatusLabels[user.status] }}</AppBadge>
               </td>
-              <td class="p-4 text-right">
+              <td class="p-3 sm:p-4 text-right whitespace-nowrap">
                 <AppButton
                   v-if="user.status === 'active' && !isSelf(user)"
                   variant="outline"
@@ -78,7 +83,7 @@
       </div>
       <div v-else class="flex flex-col gap-4">
         <AppInput label="Adresse e-mail" type="email" :required="true" v-model="invite.email" />
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <AppInput label="Prénom" :required="true" v-model="invite.firstName" />
           <AppInput label="Nom" :required="true" v-model="invite.lastName" />
         </div>

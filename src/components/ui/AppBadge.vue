@@ -1,5 +1,5 @@
 <template>
-  <span :class="['badge', color]">
+  <span :class="['badge', 'whitespace-nowrap', 'shrink-0', color]">
     <slot />
   </span>
 </template>

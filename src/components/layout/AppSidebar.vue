@@ -1,5 +1,5 @@
 <template>
-  <aside class="w-56 flex flex-col bg-base-200 border-r border-base-300">
+  <aside class="w-56 min-h-full flex flex-col bg-base-200 border-r border-base-300">
     <div class="px-4 h-[53px] flex items-center border-b border-base-300">
       <span class="text-xl font-semibold text-primary">Kairos</span>
     </div>
