@@ -1,40 +1,40 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { request } from '../services/api'
+
+const TOKEN_KEY = 'kairos_token'
 
 export const useAuthStore = defineStore('auth', () => {
-  const user = ref({
-    name: 'Sophie Martin',
-    role: 'Employee',
-    email: 'sophie.martin@company.com',
-    initials: 'SM'
-  })
+  const token = ref(localStorage.getItem(TOKEN_KEY))
+  const user = ref(null)
 
-  const isAuthenticated = ref(false)
+  const isAuthenticated = computed(() => !!token.value)
+  const role = computed(() => user.value?.role ?? null)
+  const fullName = computed(() =>
+    user.value ? `${user.value.first_name} ${user.value.last_name}` : ''
+  )
 
-  const isAdmin = computed(() => user.value.role === 'Super Admin')
-  const isCommission = computed(() => user.value.role === 'Commission Member')
-  const isEmployee = computed(() => user.value.role === 'Employee')
-
-  const login = (email, password) => {
-    // Faux login et faudra brancher l'api de felix + tard
-    if (email && password) {
-      isAuthenticated.value = true
-      return true
-    }
-    return false
+  const fetchUser = async () => {
+    user.value = await request('/auth/me', { token: token.value })
   }
 
   const logout = () => {
-    isAuthenticated.value = false
+    token.value = null
+    user.value = null
+    localStorage.removeItem(TOKEN_KEY)
   }
 
-  return {
-    user,
-    isAuthenticated,
-    isAdmin,
-    isCommission,
-    isEmployee,
-    login,
-    logout
+  const login = async (email, password) => {
+    const data = await request('/auth/login', { method: 'POST', body: { email, password } })
+    token.value = data.token
+    localStorage.setItem(TOKEN_KEY, data.token)
+    try {
+      await fetchUser()
+    } catch (err) {
+      logout()
+      throw err
+    }
   }
+
+  return { token, user, isAuthenticated, role, fullName, login, fetchUser, logout }
 })

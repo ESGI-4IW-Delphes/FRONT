@@ -1,8 +1,5 @@
 <template>
-  <span
-    class="text-xs font-medium px-2.5 py-1 rounded-full"
-    :style="badgeStyle"
-  >
+  <span :class="['badge', color]">
     <slot />
   </span>
 </template>
@@ -17,16 +14,21 @@ const props = defineProps({
   }
 })
 
-const badgeStyle = computed(() => {
-  const styles = {
-    open: 'background: #d1fae5; color: #065f46',
-    approved: 'background: #d1fae5; color: #065f46',
-    closed: 'background: #fef3c7; color: #92400e',
-    pending: 'background: #fef3c7; color: #92400e',
-    rejected: 'background: #fee2e2; color: #991b1b',
-    done: 'background: #f3f4f6; color: #6b7280',
-    info: 'background: #dbeafe; color: #1e40af',
-  }
-  return styles[props.variant] || styles.info
-})
+const colors = {
+  open: 'badge-soft badge-success',
+  approved: 'badge-soft badge-success',
+  closed: 'badge-soft badge-warning',
+  pending: 'badge-soft badge-warning',
+  rejected: 'badge-soft badge-error',
+  done: 'badge-ghost',
+  ouverture: 'badge-soft badge-success',
+  fermeture: 'badge-soft badge-warning',
+  cloture: 'badge-ghost',
+  active: 'badge-soft badge-success',
+  suspended: 'badge-soft badge-error',
+  invited: 'badge-soft badge-info',
+  info: 'badge-soft badge-info'
+}
+
+const color = computed(() => colors[props.variant] || 'badge-soft badge-info')
 </script>

@@ -1,119 +1,85 @@
-# Plateforme de gestion de demandes de projets internes
+# Kairos — Front
 
-> ⚠️ **Work in Progress** — Il s'agit d'un prototype frontend. L'API backend n'est pas encore implémentée. Les données sont actuellement mockées.
+Interface web de **Kairos**, plateforme interne de gestion de demandes de projet.
+Les employés déposent des dossiers pendant des campagnes, une commission les approuve ou les refuse, et les administrateurs gèrent les campagnes, leurs phases et les utilisateurs.
 
-## À propos
+Ce dépôt contient uniquement le front. L'API est dans le dépôt BACK.
 
-Application web permettant aux employés d'une entreprise de soumettre des demandes de projets internes via des formulaires dynamiques, dans des fenêtres de temps définies. Une commission interne examine les dossiers soumis et statue sur leur approbation ou refus. L'application gère des rôles distincts et intègre un cycle de vie en 3 phases (ouverture, fermeture, clôture).
+## Stack
 
-## Rôles
+- Vue 3 (`<script setup>`, sans TypeScript)
+- Vue Router 5 (chargement différé des pages, protection des routes par rôle)
+- Pinia 3 (état d'authentification)
+- Tailwind CSS v4 + DaisyUI v5 (thème sombre « kairos » défini dans `src/assets/main.css`)
+- Vite 8
 
-- **Employé** — soumet des demandes de projets
-- **Manager** — suit les demandes de son équipe
-- **Membre commission** — examine et vote sur les dossiers
-- **Super Admin** — gère les campagnes, les phases et les utilisateurs
+## Démarrage
 
-## Stack technique
+Prérequis : Node.js 24 et l'API Kairos lancée (voir le README du dépôt BACK).
 
-- Vue 3 (Composition API)
-- Vue Router avec lazy loading
-- Pinia (gestion d'état)
-- TailwindCSS v4 + DaisyUI
-- Vite
-
-## Installation
-
-```sh
-npm install
 ```
-
-### Développement
-
-```sh
+npm install
 npm run dev
 ```
 
-Ouvrir [http://localhost:5173](http://localhost:5173)
+L'application est servie sur http://localhost:5173.
 
-### Build
+### Configuration
 
-```sh
-npm run build
+| Variable | Rôle | Valeur en développement |
+|---|---|---|
+| `VITE_API_URL` | Adresse de l'API | `http://localhost:3000` (fichier `.env.development`) |
+
+### Scripts
+
+| Commande | Effet |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production dans `dist/` |
+| `npm run preview` | Prévisualisation du build |
+
+## Rôles et pages
+
+| Rôle | Pages |
+|---|---|
+| Employé / Manager | Tableau de bord, nouvelle demande (4 étapes), mes demandes |
+| Commission | Dossiers à examiner, tous les dossiers, détail avec décision et commentaires |
+| Administrateur | Tableau de bord, tous les dossiers, gestion des phases et création de campagne, utilisateurs (rôles, suspension, invitation) |
+
+La page `/invitation/:token` est publique : elle permet à un utilisateur invité de choisir son mot de passe.
+Un utilisateur qui ouvre une page qui ne correspond pas à son rôle est renvoyé vers sa page d'accueil.
+
+## Structure
+
 ```
-
-### Lint
-
-```sh
-npm run lint
-```
-
-## Screenshots
-
-### Login
-![Login](Screenshots/Screenshot%20login.png)
-
-### Dashboard employé
-![Dashboard](Screenshots/Screenshot%20dashboard.png)
-
-### Nouvelle demande
-![New Request](Screenshots/Screenshot%20request.png)
-
-### Dashboard admin
-![Admin Dashboard](Screenshots/Screenshot%20admin.png)
-
-### Examen d'un dossier (Commission)
-![Commission](Screenshots/Screenshot%20commision.png)
-
-## Pages
-
-| Route | Description |
-|-------|-------------|
-| `/login` | Authentification |
-| `/dashboard` | Dashboard employé avec les campagnes actives |
-| `/new-request` | Formulaire de soumission multi-étapes (4 steps) |
-| `/my-requests` | Mes demandes avec statuts |
-| `/admin` | Vue d'ensemble admin avec statistiques |
-| `/admin/dossiers` | Gestion de tous les dossiers |
-| `/admin/phases` | Gestion des phases de campagne |
-| `/commission` | File d'attente de révision commission |
-| `/commission/dossiers` | Tous les dossiers (vue commission) |
-| `/commission/dossiers/:id` | Détail d'un dossier avec approbation/refus |
-
-## Structure du projet
-
 src/
+├── assets/          Thème Tailwind / DaisyUI
 ├── components/
-│ ├── layout/ # AppSidebar, AppTopbar
-│ └── ui/ # AppButton, AppBadge, AppInput, AppCard
-├── composables/ # useAuth, useApi
-├── stores/ # auth store (Pinia)
-├── views/
-│ ├── auth/ # Login
-│ ├── employee/ # Dashboard, NewRequest, MyRequests, Confirmation
-│ ├── admin/ # AdminDashboard, AllDossiers, PhaseManagement
-│ └── commission/ # CommissionView, DossierDetail, ApprovedView
-└── router/ # Vue Router with lazy loading
+│   ├── ui/          Composants génériques (AppButton, AppInput, AppSelect, AppBadge,
+│   │                AppCard, AppAvatar, AppStat, AppStepper, AppModal, AppAsync)
+│   ├── layout/      AppLayout, AppSidebar, AppTopbar
+│   └── dossier/     DossierTable, DossierExplorer
+├── composables/     useAuth, useApi, useLoader
+├── config/          Menus par rôle, libellés (statuts, phases, rôles)
+├── router/          Routes et guards
+├── services/        Appels HTTP (fetch)
+├── stores/          Store Pinia d'authentification
+├── utils/           Formatage (euros, dates, noms)
+└── views/           Pages (auth, employee, commission, admin)
+```
 
+## Concepts Vue utilisés
 
-## Fonctionnalités Vue.js implémentées
+- **Props, emits et `defineModel`** : `AppInput`, `AppSelect`, `AppModal` (`v-model`), `DossierTable` (événement `select`).
+- **Slots** : `AppLayout` (contenu de page), `AppModal` (slots nommés `title` et `actions`), `DossierTable` (slot `empty`), `AppAsync`.
+- **Composables** : `useAuth` (connexion, déconnexion, utilisateur courant), `useApi` (appels authentifiés), `useLoader` (chargement et erreurs).
+- **Pinia** : le store `auth` garde le jeton et l'utilisateur.
+- **Router** : lazy loading de toutes les pages, `meta.roles` et garde de navigation.
+- **Formulaires** : validation avec messages d'erreur (connexion, nouvelle demande en 4 étapes, création de campagne, invitation).
 
-- ✅ Composition API dans tous les composants
-- ✅ 6 composants réutilisables (AppSidebar, AppTopbar, AppButton, AppBadge, AppInput, AppCard) — voir note ci-dessous
-- ✅ Props + Emits (événement logout sur AppSidebar)
-- ✅ defineModel (AppInput)
-- ✅ Store Pinia (useAuthStore)
-- ✅ Vue Router avec lazy loading et route dynamique (`/dossiers/:id`)
-- ✅ Validation de formulaire avec messages d'erreur (Login, NewRequest)
-- ✅ Computed properties (filteredDossiers, reviewData, initials)
-- ✅ Composables personnalisés (useAuth, useApi)
+## Limites connues
 
-> **Note sur les composants** : Le sujet demande 8 composants minimum. Nous en avons actuellement 6, volontairement limités à ce stade du projet. Chaque composant créé répond à un besoin fonctionnel précis et réel dans l'application — nous avons préféré éviter de créer des composants artificiels juste pour atteindre le quota. Les 2 composants manquants (AppModal avec slots nommés, AppTable réutilisable) seront ajoutés lors de l'intégration des fonctionnalités avancées prévues (gestion des utilisateurs, exports).
-
-## Limites et améliorations prévues
-
-- Backend API non encore implémenté (Python/Robyn) — en cours de développement
-- Données actuellement mockées, à remplacer par de vrais appels API via le composable `useApi`
-- Authentification réelle à implémenter côté serveur
-- Upload de fichiers à connecter à l'API
-- Déploiement Docker prévu
-- Objectif 8 composants à atteindre lors des prochains sprints
+- Le jeton JWT est stocké dans le `localStorage` : simple, mais exposé en cas de faille XSS. Piste d'amélioration : cookie `httpOnly` avec protection CSRF.
+- Les changements de rôle et les suspensions ne sont effectifs qu'à la prochaine connexion (le rôle est lu dans le jeton, valable 8 h).
+- Pas de pièces jointes, pas de notifications par e-mail : l'invitation d'un utilisateur donne un lien à transmettre à la main.
+- Pas de tests automatisés côté front.

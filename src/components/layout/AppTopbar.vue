@@ -6,19 +6,16 @@
         <span class="text-base-content/40 text-sm">🔍</span>
         <input
           type="text"
-          placeholder="Search..."
+          placeholder="Rechercher…"
           class="bg-transparent text-sm outline-none w-40"
           v-model="search"
         />
       </div>
       <div class="relative">
         <button class="text-base-content/40 hover:text-base-content text-lg">🔔</button>
-        <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500"></span>
+        <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-error"></span>
       </div>
-      <div
-        class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium text-white"
-        :style="`background: ${dark ? '#141E2F' : '#6495ed'}`"
-      >
+      <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold bg-primary text-primary-content">
         {{ initials }}
       </div>
     </div>
@@ -36,10 +33,6 @@ const props = defineProps({
   userName: {
     type: String,
     default: 'Sophie Martin'
-  },
-  dark: {
-    type: Boolean,
-    default: false
   }
 })
 

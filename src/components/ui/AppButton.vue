@@ -2,15 +2,18 @@
   <button
     :class="[
       'btn rounded-xl',
+      variant === 'primary' ? 'btn-primary' : '',
       variant === 'outline' ? 'btn-outline' : '',
       variant === 'ghost' ? 'btn-ghost' : '',
       variant === 'danger' ? 'btn-error' : '',
+      variant === 'success' ? 'btn-success' : '',
       size === 'sm' ? 'btn-sm' : '',
       fullWidth ? 'w-full' : ''
     ]"
-    :style="variant === 'primary' ? 'background: #6495ed; color: white; border: none;' : ''"
+    :disabled="loading"
     @click="$emit('click')"
   >
+    <span v-if="loading" class="loading loading-spinner loading-sm"></span>
     <slot />
   </button>
 </template>
@@ -26,6 +29,10 @@ defineProps({
     default: 'md'
   },
   fullWidth: {
+    type: Boolean,
+    default: false
+  },
+  loading: {
     type: Boolean,
     default: false
   }
