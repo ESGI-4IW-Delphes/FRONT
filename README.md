@@ -90,6 +90,24 @@ src/
 - **Router** : lazy loading de toutes les pages, `meta.roles` et garde de navigation.
 - **Formulaires** : validation avec messages d'erreur (connexion, nouvelle demande en 4 étapes, création de campagne, invitation).
 
+## Déploiement
+
+Production : https://kairos.moraneta.fr (voir le README du dépôt BACK pour l'architecture complète et les secrets).
+
+- `Dockerfile` : construction en deux étapes. Node 24 compile l'application avec `VITE_API_URL=/api`, puis nginx sert les fichiers statiques (`nginx.conf` renvoie `index.html` pour que le routeur Vue gère les URL).
+- En production, le front appelle l'API en chemin relatif `/api` : Caddy redirige ces appels vers le back, ce qui évite tout souci de CORS.
+- Pipeline `.github/workflows/deploy.yml`, déclenchée par un tag `vX.Y.Z` :
+  1. `build` : `npm ci` puis `npm run build`.
+  2. `publish` : image publiée sur GHCR (`ghcr.io/esgi-4iw-delphes/kairos-front`, tags `vX.Y.Z` et `latest`).
+  3. `deploy` (environnement `production`) : connexion SSH au serveur avec l'utilisateur `deploy`, puis `docker service update --with-registry-auth --image ...:vX.Y.Z kairos_front` et vérification que le site répond.
+
+```bash
+git tag v1.0.2
+git push origin v1.0.2
+```
+
+Les secrets `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` et la variable `MASTER_HOST` sont dans l'environnement GitHub `production` de ce dépôt.
+
 ## Limites connues
 
 - Le jeton JWT est stocké dans le `localStorage` : simple, mais exposé en cas de faille XSS. Piste d'amélioration : cookie `httpOnly` avec protection CSRF.
