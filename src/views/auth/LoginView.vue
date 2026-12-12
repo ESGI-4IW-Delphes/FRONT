@@ -1,28 +1,32 @@
 <template>
   <div class="min-h-screen bg-base-200 flex flex-col items-center justify-center">
-    <h1 class="text-4xl font-semibold mb-2 text-primary">Kairos</h1>
-    <p class="text-sm text-base-content/60 mb-8">Vos demandes de projet, au bon moment.</p>
+    <LoginBackground />
 
-    <div class="bg-base-100 rounded-2xl p-8 w-full max-w-sm border border-base-300">
-      <div class="flex flex-col gap-5">
-        <AppInput
-          label="Adresse e-mail"
-          placeholder="vous@entreprise.com"
-          type="email"
-          :required="true"
-          :error="errors.email"
-          v-model="form.email"
-        />
-        <AppInput
-          label="Mot de passe"
-          placeholder="••••••••"
-          type="password"
-          :required="true"
-          :error="errors.password"
-          v-model="form.password"
-        />
-        <p v-if="loginError" class="text-sm text-error" role="alert">{{ loginError }}</p>
-        <AppButton :fullWidth="true" :loading="loading" @click="handleLogin">Se connecter</AppButton>
+    <div class="relative z-10 flex w-full flex-col items-center px-4">
+      <h1 class="text-4xl font-semibold mb-2 text-primary">Kairos</h1>
+      <p class="text-sm text-base-content/60 mb-8">Vos demandes de projet, au bon moment.</p>
+
+      <div class="bg-base-100/80 backdrop-blur rounded-2xl p-8 w-full max-w-sm border border-base-300">
+        <div class="flex flex-col gap-5">
+          <AppInput
+            label="Adresse e-mail"
+            placeholder="kairos@entreprise.com"
+            type="email"
+            :required="true"
+            :error="errors.email"
+            v-model="form.email"
+          />
+          <AppInput
+            label="Mot de passe"
+            placeholder="••••••••"
+            type="password"
+            :required="true"
+            :error="errors.password"
+            v-model="form.password"
+          />
+          <p v-if="loginError" class="text-sm text-error" role="alert">{{ loginError }}</p>
+          <AppButton :fullWidth="true" :loading="loading" @click="handleLogin">Se connecter</AppButton>
+        </div>
       </div>
     </div>
   </div>
@@ -34,6 +38,7 @@ import { useRoute } from 'vue-router'
 import AppInput from '../../components/ui/AppInput.vue'
 import AppButton from '../../components/ui/AppButton.vue'
 import { useAuth } from '../../composables/useAuth'
+import LoginBackground from '../../components/ui/LoginBackground.vue'
 
 const { login } = useAuth()
 const route = useRoute()
