@@ -1,9 +1,10 @@
 <template>
   <div class="min-h-screen bg-base-200 flex flex-col items-center justify-center">
-    <h1 class="text-4xl font-semibold mb-2 text-primary">Kairos</h1>
-    <p class="text-sm text-base-content/60 mb-8">Bienvenue ! Choisissez votre mot de passe.</p>
+    <LoginBackground />
+    <h1 class="text-4xl font-semibold mb-2 text-primary relative z-10">Kairos</h1>
+    <p class="text-sm text-base-content/60 mb-8 relative z-10">Bienvenue ! Choisissez votre mot de passe.</p>
 
-    <div class="bg-base-100 rounded-2xl p-8 w-full max-w-sm border border-base-300">
+    <div class="bg-base-100/80 backdrop-blur rounded-2xl p-8 w-full max-w-sm border border-base-300 relative z-10">
       <div v-if="done" class="flex flex-col gap-4 text-center">
         <p class="text-sm">Votre compte est activé.</p>
         <AppButton :fullWidth="true" @click="$router.push('/login')">Se connecter</AppButton>
@@ -33,6 +34,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRoute } from 'vue-router'
+import LoginBackground from '../../components/ui/LoginBackground.vue'
 import AppInput from '../../components/ui/AppInput.vue'
 import AppButton from '../../components/ui/AppButton.vue'
 import { request } from '../../services/api'
