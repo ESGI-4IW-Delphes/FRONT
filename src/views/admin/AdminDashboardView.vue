@@ -8,6 +8,8 @@
         <AppStat v-for="stat in stats" :key="stat.label" :value="stat.value" :label="stat.label" />
       </div>
 
+      <StatusBars v-if="statusStats" :stats="statusStats" class="mb-6" />
+
       <div class="bg-base-100 rounded-xl border border-base-300 mb-6">
         <div class="p-4 sm:p-5 border-b border-base-300">
           <p class="text-xs font-medium text-base-content/40">CAMPAGNES</p>
@@ -65,6 +67,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import AppLayout from '../../components/layout/AppLayout.vue'
+import StatusBars from '../../components/dossier/StatusBars.vue'
 import AppAsync from '../../components/ui/AppAsync.vue'
 import AppStat from '../../components/ui/AppStat.vue'
 import AppBadge from '../../components/ui/AppBadge.vue'
@@ -79,11 +82,13 @@ const { data: campaigns, loading: loadingCampaigns, error: errorCampaigns, load:
   useLoader(() => api.get('/campaigns'), [])
 const { data: dossiers, loading: loadingDossiers, error: errorDossiers, load: loadDossiers } =
   useLoader(() => api.get('/dossiers'), [])
+const { data: statusStats, loading: loadingStats, error: errorStats, load: loadStats } =
+  useLoader(() => api.get('/dossiers/stats'))
 
-onMounted(() => Promise.all([loadCampaigns(), loadDossiers()]))
+onMounted(() => Promise.all([loadCampaigns(), loadDossiers(), loadStats()]))
 
-const loading = computed(() => loadingCampaigns.value || loadingDossiers.value)
-const error = computed(() => errorCampaigns.value || errorDossiers.value)
+const loading = computed(() => loadingCampaigns.value || loadingDossiers.value || loadingStats.value)
+const error = computed(() => errorCampaigns.value || errorDossiers.value || errorStats.value)
 
 const pending = computed(() => dossiers.value.filter(d => d.status === 'pending'))
 
