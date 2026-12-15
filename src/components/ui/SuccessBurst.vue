@@ -14,6 +14,11 @@ const props = defineProps({
   target: {
     type: Object,
     default: null
+  },
+  // Couleurs des particules (au format CSS) : permet de réutiliser l'effet pour un refus
+  palette: {
+    type: Array,
+    default: () => ['#38bdf8', '#f5b544', '#a78bfa', '#4ade80']
   }
 })
 
@@ -68,7 +73,7 @@ onMounted(async () => {
   const positions = new Float32Array(count * 3)
   const velocities = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
-  const palette = ['#38bdf8', '#f5b544', '#a78bfa', '#4ade80'].map((c) => new Color(c))
+  const palette = props.palette.map((c) => new Color(c))
 
   for (let i = 0; i < count; i++) {
     const spawnAngle = Math.random() * Math.PI * 2
