@@ -109,3 +109,11 @@ src/
 - Pas de tests automatisés côté front.
 - Les animations Three.js sont décoratives : elles sont désactivées si l'utilisateur a demandé de réduire les animations ou si WebGL n'est pas disponible.
 - L'export CSV porte sur les dossiers déjà chargés par la page (filtres inclus).
+
+## Pour le rendu :
+
+- Lien Figma : https://www.figma.com/make/L3UxL36NL18jHufuEAYNce/Design-Delphes-project-management-platform?code-node-id=0-9&p=f&t=MUimt1jSPXwz2ULF-0&fullscreen=1
+- Comptes utilisateurs pour la démo :
+    - DemoAdmin@kairos.fr MDP : Demo123!
+    - DemoEmploye@kairos.fr MDP : Demo123!
+    - DemoCommission@kairos.fr MDP : Demo123!
